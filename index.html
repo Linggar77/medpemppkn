@@ -44,6 +44,10 @@
         details[open] summary .arrow {
             transform: rotate(90deg);
         }
+        /* Kelas untuk menyembunyikan halaman */
+        .page-content {
+            display: none;
+        }
     </style>
     <script>
         tailwind.config = {
@@ -56,12 +60,40 @@
             }
         }
 
-        // Fungsi untuk smooth scroll saat navigasi
-        function scrollToSection(id) {
-            const element = document.getElementById(id);
-            if (element) {
-                element.scrollIntoView({ behavior: 'smooth' });
+        // State management untuk halaman saat ini
+        let currentPage = 'home';
+        
+        /**
+         * Mengganti tampilan halaman (simulasi multi-halaman)
+         * @param {string} pageId - ID halaman yang akan ditampilkan
+         */
+        function showPage(pageId) {
+            currentPage = pageId;
+            const pages = document.querySelectorAll('.page-content');
+            pages.forEach(page => {
+                page.style.display = 'none';
+            });
+
+            const activePage = document.getElementById(pageId);
+            if (activePage) {
+                activePage.style.display = 'block';
             }
+
+            // Update status tombol navigasi
+            updateNavButtons();
+        }
+
+        function updateNavButtons() {
+            const buttons = document.querySelectorAll('.nav-button');
+            buttons.forEach(button => {
+                if (button.dataset.page === currentPage) {
+                    button.classList.add('bg-indigo-700', 'shadow-inner');
+                    button.classList.remove('hover:bg-indigo-500');
+                } else {
+                    button.classList.remove('bg-indigo-700', 'shadow-inner');
+                    button.classList.add('hover:bg-indigo-500');
+                }
+            });
         }
 
         // Logika Kuis Interaktif
@@ -111,28 +143,32 @@
             // Scroll to the results
             scoreElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
+        
+        // Inisialisasi: Tampilkan halaman 'home' saat dokumen dimuat
+        document.addEventListener('DOMContentLoaded', () => {
+            showPage('home');
+        });
     </script>
 </head>
 <body>
 
     <!-- Navigasi Cepat (Sticky Header) -->
     <nav class="sticky-nav bg-primary shadow-lg">
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex justify-around">
-            <button onclick="scrollToSection('dasar')" class="text-white hover:text-indigo-200 font-medium text-sm transition duration-150 ease-in-out px-3 py-1 rounded-lg">
-                <span class="hidden sm:inline">Prinsip Dasar</span>
-                <span class="sm:hidden">Dasar</span>
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex justify-between sm:justify-around">
+            <button data-page="home" onclick="showPage('home')" class="nav-button bg-indigo-700 shadow-inner text-white hover:bg-indigo-500 font-bold text-sm transition duration-150 ease-in-out px-3 py-1 rounded-lg">
+                Beranda
             </button>
-            <button onclick="scrollToSection('trias')" class="text-white hover:text-indigo-200 font-medium text-sm transition duration-150 ease-in-out px-3 py-1 rounded-lg">
-                <span class="hidden sm:inline">Trias Politika</span>
-                <span class="sm:hidden">Kekuasaan</span>
+            <button data-page="dasar" onclick="showPage('dasar')" class="nav-button text-white hover:bg-indigo-500 font-medium text-sm transition duration-150 ease-in-out px-3 py-1 rounded-lg">
+                Dasar Negara
             </button>
-            <button onclick="scrollToSection('otonomi')" class="text-white hover:text-indigo-200 font-medium text-sm transition duration-150 ease-in-out px-3 py-1 rounded-lg">
-                <span class="hidden sm:inline">Otonomi Daerah</span>
-                <span class="sm:hidden">Otonomi</span>
+            <button data-page="trias" onclick="showPage('trias')" class="nav-button text-white hover:bg-indigo-500 font-medium text-sm transition duration-150 ease-in-out px-3 py-1 rounded-lg">
+                Trias Politika
             </button>
-            <button onclick="scrollToSection('kuis')" class="text-white hover:text-indigo-200 font-medium text-sm transition duration-150 ease-in-out px-3 py-1 rounded-lg">
-                <span class="hidden sm:inline">Kuis!</span>
-                <span class="sm:hidden">Kuis</span>
+            <button data-page="otonomi" onclick="showPage('otonomi')" class="nav-button text-white hover:bg-indigo-500 font-medium text-sm transition duration-150 ease-in-out px-3 py-1 rounded-lg">
+                Otonomi
+            </button>
+            <button data-page="kuis" onclick="showPage('kuis')" class="nav-button text-white hover:bg-indigo-500 font-medium text-sm transition duration-150 ease-in-out px-3 py-1 rounded-lg">
+                Kuis
             </button>
         </div>
     </nav>
@@ -140,16 +176,49 @@
     <!-- Container Utama -->
     <div class="max-w-4xl mx-auto p-4 sm:p-6 lg:p-8">
 
-        <!-- Header -->
+        <!-- HEADER TUNGGAL -->
         <header class="text-center py-10 bg-gradient-to-r from-indigo-50 to-white rounded-xl shadow-2xl mb-10 border-b-4 border-primary">
-            <h1 class="header-title text-4xl sm:text-5xl font-black text-primary animate-pulse">
-                Peta Kekuasaan Republik Indonesia
+            <h1 class="header-title text-4xl sm:text-5xl font-black text-primary">
+                Sistem Pemerintahan Indonesia
             </h1>
-            <p class="mt-3 text-gray-500 text-lg italic">Memahami Struktur Pemerintahan Kita</p>
+            <p class="mt-3 text-gray-500 text-lg italic">Simulasi Aplikasi Interaktif</p>
         </header>
 
-        <!-- Bagian 1: Prinsip Dasar -->
-        <section id="dasar" class="mb-10 content-card bg-white p-6 rounded-xl shadow-md border-t-4 border-yellow-500">
+        <!-- ============================================== -->
+        <!-- HALAMAN 1: BERANDA -->
+        <!-- ============================================== -->
+        <section id="home" class="page-content content-card bg-white p-8 rounded-xl shadow-md border-t-4 border-primary">
+            <h2 class="text-3xl font-bold text-primary mb-4 pb-2">Selamat Datang!</h2>
+            <p class="text-lg text-gray-700 mb-6">Aplikasi ini dirancang untuk mempermudah Anda memahami struktur dan mekanisme kerja sistem pemerintahan Republik Indonesia.</p>
+
+            <div class="grid md:grid-cols-2 gap-4">
+                <div class="p-4 bg-indigo-50 rounded-lg">
+                    <h3 class="font-bold text-indigo-800">Indonesia adalah:</h3>
+                    <ul class="list-disc ml-5 text-gray-600">
+                        <li>Negara Kesatuan Berbentuk Republik</li>
+                        <li>Menganut Sistem Presidensial</li>
+                        <li>Menerapkan Pembagian Kekuasaan (Checks and Balances)</li>
+                    </ul>
+                </div>
+                <div class="p-4 bg-yellow-50 rounded-lg flex flex-col justify-between">
+                    <h3 class="font-bold text-yellow-800">Mulai Belajar:</h3>
+                    <p class="text-gray-600 mb-3">Pilih salah satu menu navigasi di atas untuk memulai atau klik tombol di bawah.</p>
+                    <button onclick="showPage('dasar')" class="w-full bg-primary text-white font-bold py-2 rounded-lg hover:bg-indigo-700 transition">
+                        Mulai dari Prinsip Dasar &rarr;
+                    </button>
+                </div>
+            </div>
+            
+            <div class="mt-8 p-4 border border-gray-300 rounded-lg bg-gray-50 text-center text-sm text-gray-500">
+                
+                <p class="mt-2 text-gray-600 font-medium">Lambang Negara: Garuda Pancasila, simbol kedaulatan.</p>
+            </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- HALAMAN 2: PRINSIP DASAR -->
+        <!-- ============================================== -->
+        <section id="dasar" class="page-content content-card bg-white p-6 rounded-xl shadow-md border-t-4 border-yellow-500">
             <h2 class="text-3xl font-bold text-primary mb-4 border-b pb-2 flex items-center">
                 <span class="icon mr-2 text-yellow-500">
                     <svg viewBox="0 0 24 24"><path d="M12 2L1 21h22L12 2zm0 4.25L17.34 19H6.66L12 6.25zM11 17h2v2h-2v-2zm0-4h2v4h-2v-4z"/></svg>
@@ -165,16 +234,23 @@
                     <li><strong class="font-medium">Stabilitas Jabatan</strong>: Presiden memiliki masa jabatan tetap 5 tahun dan sulit dijatuhkan oleh parlemen.</li>
                     <li><strong class="font-medium">Mandat Rakyat</strong>: Presiden dan Wakil Presiden dipilih langsung oleh rakyat melalui Pemilihan Umum (Pemilu).</li>
                 </ul>
-                <!-- Placeholder image for structure -->
-                <div class="mt-4 p-4 border border-gray-300 rounded-lg bg-gray-50 text-center text-sm text-gray-500">
-                    [Image of the structure of the Indonesian government]
-                    <p>Diagram Skematis Struktur Pemerintahan Indonesia.</p>
+                <!-- DIAGRAM STRUKTUR PEMERINTAHAN -->
+                <div class="mt-6 p-4 border border-gray-300 rounded-lg bg-gray-50 text-center text-sm text-gray-500">
+                    
+                    <p class="mt-2 text-gray-600 font-medium">Diagram Skematis Struktur Pemerintahan Indonesia.</p>
+                </div>
+                <div class="pt-4 text-right">
+                    <button onclick="showPage('trias')" class="bg-primary text-white py-2 px-4 rounded-full hover:bg-indigo-700 transition">
+                        Lanjut ke Trias Politika &rarr;
+                    </button>
                 </div>
             </div>
         </section>
 
-        <!-- Bagian 2: Pembagian Kekuasaan (Trias Politika) - Sekarang Collapsible -->
-        <section id="trias" class="mb-10 content-card bg-white p-6 rounded-xl shadow-md border-t-4 border-red-500">
+        <!-- ============================================== -->
+        <!-- HALAMAN 3: TRIAS POLITIKA -->
+        <!-- ============================================== -->
+        <section id="trias" class="page-content content-card bg-white p-6 rounded-xl shadow-md border-t-4 border-red-500">
             <h2 class="text-3xl font-bold text-primary mb-4 border-b pb-2 flex items-center">
                 <span class="icon mr-2 text-red-500">
                     <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zM15.5 8l-6 6.5-2.5-2.5L5 13l4.5 4.5L18 9.5l-2.5-1.5z"/></svg>
@@ -182,6 +258,14 @@
                 2. Tiga Pilar Kekuasaan (Checks and Balances)
             </h2>
             <p class="mb-4 text-gray-700">Kekuasaan dibagi untuk menghindari sentralisasi. Klik pada setiap pilar untuk melihat wewenang detail.</p>
+            
+            <!-- DIAGRAM TRIAS POLITIKA -->
+            <div class="mb-6 p-4 border border-gray-300 rounded-lg bg-gray-50 text-center text-sm text-gray-500">
+                <!-- GAMBAR YANG DIMINTA PENGGUNA -->
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTCKUiT5MvQ8LEtpcLlQDd5Y3NKDBxo_2mUcw&s" alt="Diagram Pembagian Kekuasaan Negara" class="w-full h-auto object-contain rounded-lg shadow-lg mx-auto" onerror="this.onerror=null;this.src='https://placehold.co/600x200/4f46e5/ffffff?text=Diagram+Trias+Politika+Tidak+Ditemukan';" loading="lazy">
+                
+                <p class="mt-2 text-gray-600 font-medium">Diagram Pembagian Kekuasaan (Trias Politika) di Indonesia.</p>
+            </div>
 
             <!-- PILAR LEGISLATIF -->
             <details class="group border-2 border-indigo-200 rounded-lg bg-indigo-50 mt-4 shadow-sm transition-all duration-300 open:shadow-xl">
@@ -250,10 +334,17 @@
                     </ul>
                 </div>
             </details>
+            <div class="pt-4 text-right">
+                <button onclick="showPage('otonomi')" class="bg-primary text-white py-2 px-4 rounded-full hover:bg-indigo-700 transition">
+                    Lanjut ke Otonomi Daerah &rarr;
+                </button>
+            </div>
         </section>
 
-        <!-- Bagian 3: Otonomi Daerah -->
-        <section id="otonomi" class="mb-10 content-card bg-white p-6 rounded-xl shadow-md border-t-4 border-blue-500">
+        <!-- ============================================== -->
+        <!-- HALAMAN 4: OTOMI DAERAH -->
+        <!-- ============================================== -->
+        <section id="otonomi" class="page-content content-card bg-white p-6 rounded-xl shadow-md border-t-4 border-blue-500">
             <h2 class="text-3xl font-bold text-primary mb-4 border-b pb-2 flex items-center">
                 <span class="icon mr-2 text-blue-500">
                     <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
@@ -266,11 +357,23 @@
                     <li><strong class="font-medium">Asas Desentralisasi</strong>: Penyerahan wewenang dari pusat ke daerah.</li>
                     <li><strong class="font-medium">Tujuan</strong>: Pelayanan publik lebih dekat dan sesuai kebutuhan lokal, serta peningkatan partisipasi masyarakat.</li>
                 </ul>
+                <!-- DIAGRAM OTODA -->
+                <div class="mt-6 p-4 border border-gray-300 rounded-lg bg-gray-50 text-center text-sm text-gray-500">
+                    
+                    <p class="mt-2 text-gray-600 font-medium">Peta Pembagian Wilayah Otonomi Daerah Indonesia.</p>
+                </div>
+                <div class="pt-4 text-right">
+                    <button onclick="showPage('kuis')" class="bg-primary text-white py-2 px-4 rounded-full hover:bg-indigo-700 transition">
+                        Uji Pemahaman (Kuis) &rarr;
+                    </button>
+                </div>
             </div>
         </section>
 
-        <!-- Bagian 4: Kuis Interaktif -->
-        <section id="kuis" class="mb-10 content-card bg-white p-6 rounded-xl shadow-md border-t-4 border-green-500">
+        <!-- ============================================== -->
+        <!-- HALAMAN 5: KUIS INTERAKTIF -->
+        <!-- ============================================== -->
+        <section id="kuis" class="page-content mb-10 content-card bg-white p-6 rounded-xl shadow-md border-t-4 border-green-500">
             <h2 class="text-3xl font-bold text-primary mb-6 pb-2 flex items-center">
                 <span class="icon mr-2 text-green-500">
                     <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm-3.5 15.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm1.5-7.5c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></svg>
@@ -320,6 +423,12 @@
 
             <div id="quiz-score" class="mt-6">
                 <!-- Hasil kuis akan ditampilkan di sini -->
+            </div>
+            
+            <div class="pt-8 text-center">
+                <button onclick="showPage('home')" class="bg-gray-400 text-white py-2 px-4 rounded-full hover:bg-gray-500 transition">
+                    &larr; Kembali ke Beranda
+                </button>
             </div>
         </section>
 
